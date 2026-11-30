@@ -22,7 +22,7 @@ metadata:
 spec:
   modelRef: rerank
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server@sha256:5b43086e3ba7ea5794d72904654f6cd41224a9b1c6ac0398f4940ee380d30f23
+  image: ghcr.io/ggml-org/llama.cpp:server@sha256:01f079003282151449ae212b690633a1493c892d1828e69f5cf6adbb4e76e2ef
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 86400
