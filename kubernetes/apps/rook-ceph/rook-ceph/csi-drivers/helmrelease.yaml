@@ -61,6 +61,19 @@ spec:
         snapshotPolicy: volumeSnapshot
         nodePlugin:
           tolerations: *gpuNodeTolerations
+          resources:
+            registrar:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+            plugin:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
       nfs:
         enabled: false
         name: rook-ceph.nfs.csi.ceph.com

@@ -85,6 +85,11 @@ spec:
           # Re-enable once ceph/ceph#70071 ships (tracked in rook/rook#17786).
           - name: rook
             enabled: false
+      network:
+        connections:
+          # Chart default since rook v1.21; pinned so a default flip can't silently change it.
+          # Talos kernels (6.18) support msgr2 and krbd already maps with ms_mode=prefer-crc.
+          requireMsgr2: true
       resources:
         mgr:
           requests:
