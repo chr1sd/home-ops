@@ -14,7 +14,7 @@ spec:
     fullnameOverride: *app
     image:
       repository: ghcr.io/itzg/minecraft-server
-      tag: java25@sha256:71c2d69d0f9d46b0e501cabb691142b2f0b64eaabce898993d01efb72064297e
+      tag: java25@sha256:d924139adbd5c112308600274584465e6f5f82e33c0f7029523047bb4ac7e0f4
     resources:
       requests:
         cpu: 100m
