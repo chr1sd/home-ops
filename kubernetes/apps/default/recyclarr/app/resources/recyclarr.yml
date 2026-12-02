@@ -32,7 +32,6 @@ sonarr:
         reset_unmatched_scores: &sonarr_reset_unmatched
           enabled: true
           except:
-            - "Sign Languages"
             - "Group Tier 1: FLUX"
             - "Group Tier 2: Kitsune"
         upgrade:
@@ -539,10 +538,7 @@ radarr:
           until_score: 10000
         reset_unmatched_scores: &reset_unmatched_scores
           enabled: true
-          except:
-            - "Sign Languages"
-            - "Groups Boost"
-            - "Groups Boost 2"
+          except: []
         quality_sort: top
         qualities:
           - name: Remux-2160p
@@ -711,6 +707,22 @@ radarr:
           - name: *remux
             score: -50000
           - name: *bd1080
+            score: -50000
+
+      # [Optional] Accessibility (TRaSH): block sign-language and audio-description releases.
+      - trash_ids:
+          - 127bdbadcf3e4463a8c707759fbaad75 # WiTH AD
+          - 09c60ba54fadb511c6986a7edec4da4b # WiTH ASL
+          - 41e4baea7b10ddefc6609d52f742dacd # WiTH BASL
+          - e205c5ba6be76b472903f4aec97fdb4b # WiTH BSL
+        assign_scores_to:
+          - name: *remux
+            score: -50000
+          - name: *bd1080
+            score: -50000
+          - name: SQP-1
+            score: -50000
+          - name: SQP-2
             score: -50000
 
       - assign_scores_to:
