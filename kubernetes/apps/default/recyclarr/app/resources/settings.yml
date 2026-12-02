@@ -1,0 +1,8 @@
+---
+server:
+  logging:
+    format: text
+    files: false
+  schedule:
+    enabled: true
+    cron: 0 0 * * *
