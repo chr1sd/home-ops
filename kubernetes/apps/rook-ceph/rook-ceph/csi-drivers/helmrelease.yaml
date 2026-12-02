@@ -62,6 +62,9 @@ spec:
         nodePlugin:
           tolerations: *gpuNodeTolerations
           resources:
+            liveness: {}
+            addons: {}
+            logRotator: {}
             registrar:
               requests:
                 cpu: 10m
