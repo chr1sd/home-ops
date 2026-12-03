@@ -87,6 +87,17 @@
       minimumGroupSize: 2,
     },
     {
+      description: "miru Group",
+      // chart and image are released in lockstep by hononeko
+      groupName: "miru",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/hononeko/miru", "ghcr.io/hononeko/charts/miru"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 2,
+    },
+    {
       description: "Auto-merge GitHub Actions",
       matchManagers: ["github-actions"],
       automerge: true,
