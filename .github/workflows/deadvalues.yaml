@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Deadvalues"
+
+# Renders each changed HelmRelease's chart and reports values that have no effect
+# (DEAD), equal the chart default (REDUNDANT) or only matter behind a toggle
+# (CONDITIONAL). On a chart bump it diffs both versions and flags keys the new chart
+# stops reading (BREAKING). Report goes to the job summary and one sticky PR comment.
+# Only BREAKING fails the check; dead keys are reported, not enforced (fail-on-scan).
+# https://github.com/guarnz/deadvalues/blob/main/docs/github-action.md
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - kubernetes/**
+      - .deadvalues.yaml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deadvalues:
+    name: Deadvalues
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run deadvalues
+        uses: guarnz/deadvalues@6ed0a88f1513ea7c3c93b3bb9a4b4fc71b951b25 # v0.1.9
+        with:
+          path: kubernetes
+          fail-on-diff: breaking
+          fail-on-scan: none
