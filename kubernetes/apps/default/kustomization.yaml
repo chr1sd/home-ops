@@ -27,7 +27,6 @@ resources:
   - ./agregarr/ks.yaml
   - ./audiobookshelf/ks.yaml
   - ./atuin/ks.yaml
-  - ./tautulli/ks.yaml
   - ./miru/ks.yaml
   - ./brrpolice/ks.yaml
   - ./mealie/ks.yaml
