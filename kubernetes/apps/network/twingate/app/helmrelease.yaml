@@ -26,7 +26,7 @@ spec:
   values:
     image:
       repository: docker.io/twingate/connector
-      tag: 1.96.0@sha256:f02bcac59a7cd1617fcfb63a462b1ac6bcea81c55a54b295ba79373945c7e83a
+      tag: 1.97.0@sha256:d933874c28b0c164a28fb4a3d036920ee11851fa6b876575f27e9da3e173e358
       pullPolicy: IfNotPresent
     connector:
       logLevel: "info"
