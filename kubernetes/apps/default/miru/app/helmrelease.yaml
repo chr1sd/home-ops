@@ -30,6 +30,8 @@ spec:
       mode: none
     server:
       trustProxyHeaders: true
+    tautulliCompat:
+      enabled: true
     plex:
       url: http://plex.default.svc.cluster.local:32400
     persistence:
