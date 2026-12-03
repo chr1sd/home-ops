@@ -1,0 +1,53 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  interval: 1h
+  values:
+    image:
+      repository: ghcr.io/hononeko/miru
+      tag: 1.9.0@sha256:99fb266dccb0985e30c8367812243baac83c2d342156dee5f92e13dccef359b1
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    existingSecret: miru-secret
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        cpu: null
+        memory: 512Mi
+    auth:
+      mode: none
+    server:
+      trustProxyHeaders: true
+    plex:
+      url: http://plex.default.svc.cluster.local:32400
+    persistence:
+      existingClaim: miru
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+      hostnames:
+        - miru.dovis.me
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+      grafanaOperator:
+        enabled: true
+        allowCrossNamespaceImport: true
+        instanceSelector:
+          matchLabels:
+            grafana.internal/instance: grafana
