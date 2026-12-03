@@ -11,7 +11,7 @@ spec:
   values:
     image:
       repository: ghcr.io/hononeko/miru
-      tag: 1.9.0@sha256:99fb266dccb0985e30c8367812243baac83c2d342156dee5f92e13dccef359b1
+      tag: 1.10.0@sha256:a6c92d672b5b283294ea0a13f7a5932d2a1330db1d529ce02911065d85e58c8f
     workload:
       annotations:
         reloader.stakater.com/auto: "true"
