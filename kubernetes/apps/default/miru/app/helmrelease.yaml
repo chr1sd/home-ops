@@ -11,7 +11,7 @@ spec:
   values:
     image:
       repository: ghcr.io/hononeko/miru
-      tag: 1.11.0@sha256:62e9f550485dbc93a14bc939226235788dd36e152f7f452672206212859e6321
+      tag: 2.0.0@sha256:930bb507709e9006a672ec96cf58e270c6ab12b6e00118addb2c31b8da47006a
     workload:
       annotations:
         reloader.stakater.com/auto: "true"
@@ -32,8 +32,12 @@ spec:
       trustProxyHeaders: true
     tautulliCompat:
       enabled: true
-    plex:
-      url: http://plex.default.svc.cluster.local:32400
+    mediaServers:
+      servers:
+        - key: home
+          type: plex
+          url: http://plex.default.svc.cluster.local:32400
+          slug: home
     persistence:
       existingClaim: miru
     httpRoute:
