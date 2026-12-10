@@ -210,7 +210,7 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/84
 provenance = "github-attestations"
 
 [[tools."aqua:fluxcd/flux2"]]
-version = "2.10.1"
+version = "2.10.2"
 backend = "aqua:fluxcd/flux2"
 
 [tools."aqua:fluxcd/flux2"."platforms.linux-arm64"]
