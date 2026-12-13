@@ -483,42 +483,28 @@ url = "https://dl.k8s.io/1.35.0/bin/darwin/amd64/kubectl"
 url = "https://dl.k8s.io/1.35.0/bin/windows/amd64/kubectl.exe"
 
 [[tools."aqua:mikefarah/yq"]]
-version = "4.54.3"
+version = "4.55.1"
 backend = "aqua:mikefarah/yq"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-arm64"]
-checksum = "sha256:89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_arm64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-arm64-musl"]
-checksum = "sha256:89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_arm64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-x64"]
-checksum = "sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.linux-x64-musl"]
-checksum = "sha256:129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.macos-arm64"]
-checksum = "sha256:a2aebb93b5bdcb61bb76f630e42a0ef6a3ee10842a6516cd7b9e4080786ec593"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_darwin_arm64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.macos-x64"]
-checksum = "sha256:96d5105ffd693d6845c54fbd825b2d1bbdb8619e0a2ce6af95e5654e841e0984"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_darwin_amd64"
 provenance = "cosign"
 
 [tools."aqua:mikefarah/yq"."platforms.windows-x64"]
-checksum = "sha256:066ea0a09a282e47588ec1e1867280ff5ede458f7183617a2d99012e4e34f18a"
-url = "https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_windows_amd64.exe"
 provenance = "cosign"
 
 [[tools."aqua:rhysd/actionlint"]]
