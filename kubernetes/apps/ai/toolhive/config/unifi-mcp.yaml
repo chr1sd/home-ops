@@ -1,0 +1,125 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: unifi-mcp
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword-connect
+  target:
+    name: unifi-mcp-secret
+    template:
+      data:
+        UNIFI_NETWORK_USERNAME: "{{ .UNIFI_NETWORK_USERNAME }}"
+        UNIFI_NETWORK_PASSWORD: "{{ .UNIFI_NETWORK_PASSWORD }}"
+        UNIFI_NETWORK_API_KEY: "{{ .UNIFI_NETWORK_API_KEY }}"
+  dataFrom:
+    - extract:
+        key: unifi-mcp
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/toolhive.stacklok.dev/mcpserver_v1alpha1.json
+apiVersion: toolhive.stacklok.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: network
+spec:
+  image: ghcr.io/sirkirby/unifi-network-mcp:0.58.0@sha256:b2631358378c10f7c11a04d833257ca160c2dda6607585dbe2ffd9bea9ddb5fc
+  transport: streamable-http
+  proxyMode: streamable-http
+  proxyPort: 8080
+  mcpPort: 8000
+  permissionProfile:
+    type: builtin
+    name: network
+  secrets:
+    - name: unifi-mcp-secret
+      key: UNIFI_NETWORK_USERNAME
+    - name: unifi-mcp-secret
+      key: UNIFI_NETWORK_PASSWORD
+    - name: unifi-mcp-secret
+      key: UNIFI_NETWORK_API_KEY
+  env:
+    - name: UNIFI_MCP_HTTP_ENABLED
+      value: "true"
+    - name: UNIFI_MCP_HTTP_FORCE
+      value: "true"
+    - name: UNIFI_MCP_STDIO_ENABLED
+      value: "false"
+    - name: UNIFI_MCP_HTTP_TRANSPORT
+      value: streamable-http
+    - name: UNIFI_MCP_HOST
+      value: 0.0.0.0
+    - name: UNIFI_MCP_PORT
+      value: "8000"
+    - name: UNIFI_MCP_ALLOWED_HOSTS
+      value: mcp-network-headless,mcp-network-headless:8000,mcp-network-headless.ai.svc.cluster.local,mcp-network-headless.ai.svc.cluster.local:8000
+    - name: UNIFI_NETWORK_HOST
+      value: 10.13.37.1
+    - name: UNIFI_NETWORK_CONTROLLER_TYPE
+      value: proxy
+    - name: UNIFI_NETWORK_SITE
+      value: default
+    - name: UNIFI_NETWORK_VERIFY_SSL
+      value: "false"
+    - name: UNIFI_POLICY_NETWORK_CREATE
+      value: "false"
+    - name: UNIFI_POLICY_NETWORK_UPDATE
+      value: "false"
+    - name: UNIFI_POLICY_NETWORK_DELETE
+      value: "false"
+    - name: UNIFI_TOOL_REGISTRATION_MODE
+      value: eager
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  groupRef:
+    name: mcp-tools
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: unifi-mcp-proxy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mcpserver
+      app.kubernetes.io/instance: network
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: virtualmcpserver
+              app.kubernetes.io/instance: mcp-gateway
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: unifi-mcp-server
+spec:
+  podSelector:
+    matchLabels:
+      toolhive-basename: network
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mcpserver
+              app.kubernetes.io/instance: network
+      ports:
+        - protocol: TCP
+          port: 8000
