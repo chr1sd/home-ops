@@ -54,7 +54,7 @@ spec:
     - name: UNIFI_MCP_PORT
       value: "8000"
     - name: UNIFI_MCP_ALLOWED_HOSTS
-      value: mcp-network-headless,mcp-network-headless:8000,mcp-network-headless.ai.svc.cluster.local,mcp-network-headless.ai.svc.cluster.local:8000
+      value: mcp-network:8000
     - name: UNIFI_NETWORK_HOST
       value: 10.13.37.1
     - name: UNIFI_NETWORK_CONTROLLER_TYPE
