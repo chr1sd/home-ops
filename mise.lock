@@ -690,7 +690,7 @@ checksum = "sha256:879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip"
 
 [[tools."npm:oxfmt"]]
-version = "0.82.0"
+version = "0.83.0"
 backend = "npm:oxfmt"
 
 [[tools."vfox:mise-plugins/vfox-1password"]]
