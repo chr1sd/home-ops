@@ -11,7 +11,6 @@ spec:
     name: *app
   dependsOn: []
   values:
-    fullnameOverride: *app
     image:
       repository: ghcr.io/itzg/minecraft-server
       tag: java25@sha256:045e9d2cf555c0b1d06eec8b9e5831886f3f711403ca89367dd8c910644abbe4
@@ -22,17 +21,12 @@ spec:
         cpu: 2000m
         memory: 8Gi
     podSecurityContext:
-      runAsUser: 1000
       runAsGroup: 1000
       fsGroup: 1000
     persistence:
       dataDir:
         enabled: true
         existingClaim: minecraft-java
-    livenessProbe:
-      initialDelaySeconds: 30
-    readinessProbe:
-      initialDelaySeconds: 30
     startupProbe:
       enabled: true
     extraEnv:
@@ -45,17 +39,12 @@ spec:
       eula: true
       memory: ""
       difficulty: normal
-      type: VANILLA
-      mode: survival
       pvp: true
       motd: "coopernettis super cluster mega block world simulator"
       jvmXXOpts: "-XX:MaxRAMPercentage=75"
-      serverName: "jingleJANGLE"
       serviceType: LoadBalancer
-      servicePort: 25565
       rcon:
         enabled: true
-        serviceType: ClusterIP
   valuesFrom:
     - kind: Secret
       name: minecraft-java-rcon-secret
