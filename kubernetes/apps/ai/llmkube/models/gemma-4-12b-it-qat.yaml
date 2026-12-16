@@ -33,7 +33,7 @@ metadata:
 spec:
   modelRef: gemma-4-12b-it-qat
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:e9f4537d3414ae273e082ca8c75fef8f317d741d4e81a86dc43316c1b2110e33
   rolloutPolicy:
     waitForIdle: false # https://github.com/defilantech/LLMKube/pull/1794
     idleTimeoutSeconds: 86400
