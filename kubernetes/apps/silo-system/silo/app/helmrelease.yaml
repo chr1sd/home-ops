@@ -48,6 +48,8 @@ spec:
                 value: redis://:$(REDIS_PASSWORD)@silo-dragonfly:6379
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.dovis.me
+              SILO_SIGNUP_ENABLED: "false"
+              SILO_TRUSTED_PROXIES: 10.244.0.0/16,127.0.0.0/8,::1/128
               TZ: America/New_York
             envFrom:
               - secretRef:
@@ -107,10 +109,14 @@ spec:
           - port: metrics
     route:
       app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /api/v2/system/identity
+            conditions: ["[STATUS] == 200"]
         hostnames:
           - "{{ .Release.Name }}.dovis.me"
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
     persistence:
       config:
