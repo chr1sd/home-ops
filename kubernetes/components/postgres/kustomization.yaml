@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+# One CloudNativePG cluster per app, backed up to the NAS. Include from the app's Flux
+# Kustomization (or its own `<app>-database` one), with APP in postBuild.substitute, and
+# dependsOn cloudnative-pg-plugin (database) and openebs (openebs-system).
+#
+# Provides, all named `${APP}-postgres`:
+#   - database `${APP}` owned by `${APP}`; pass Secret `${APP}-postgres-app`, key `uri`, to
+#     the app
+#   - continuous WAL archiving and a daily base backup to
+#     s3://cloudnative-pg/${APP}-postgres on lil-nas, kept for 30 days
+#   - PodMonitor and backup alerts
+#
+# Rebuilding an app's cluster: this always starts an empty database, which will not archive
+# over existing backups. To bring the data back, patch in bootstrap.recovery from the
+# ObjectStore and give the new cluster another serverName to archive under.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - ./cluster.yaml
+  - ./externalsecret.yaml
+  - ./objectstore.yaml
+  - ./podmonitor.yaml
+  - ./prometheusrule.yaml
+  - ./scheduledbackup.yaml
