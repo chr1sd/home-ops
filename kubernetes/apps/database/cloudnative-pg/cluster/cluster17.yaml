@@ -31,6 +31,14 @@ spec:
       memory: 6Gi
   monitoring:
     enablePodMonitor: true
+  plugins:
+    # Archives every WAL file to the postgres17 ObjectStore. A cluster restored from it must
+    # archive under a new serverName, because Barman refuses a folder that is in use.
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: postgres17
+        serverName: postgres17
   managed:
     roles:
       - name: miniflux

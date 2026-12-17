@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: postgres17-backups
+spec:
+  groups:
+    - name: postgres17-backups.rules
+      rules:
+        # Postgres keeps every WAL file it cannot archive, so this ends in a full disk
+        - alert: PostgresWALArchivingFailing
+          expr: |-
+            cnpg_pg_stat_archiver_last_failed_time{pod=~"postgres17-[0-9]+"}
+              > cnpg_pg_stat_archiver_last_archived_time{pod=~"postgres17-[0-9]+"}
+          annotations:
+            summary: "{{ $labels.pod }} cannot archive WAL files to the NAS"
+          for: 15m
+          labels:
+            severity: critical
+        - alert: PostgresBackupTooOld
+          expr: |-
+            time() - max(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~"postgres17-[0-9]+"}) > 36 * 3600
+              or absent(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{pod=~"postgres17-[0-9]+"})
+          annotations:
+            summary: postgres17 has no base backup from the last 36 hours
+          for: 1h
+          labels:
+            severity: critical
