@@ -1,16 +1,16 @@
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
-# The operator creates a NetworkPolicy per instance (networkPolicyEnabled defaults to
-# true) that opens 6379 to the instance's own namespace only and the admin port 9999
-# to the operator and peer pods only. Policies are additive, so this one lets
-# Prometheus reach /metrics on 9999 (the PodMonitor target).
+# The operator stopped creating a policy per instance in v1.7.0, so this one carries every
+# rule: clients reach 6379 from this namespace only, and the passwordless admin port 9999
+# is open to the operator (without it the instance never becomes Ready), the peer pods
+# (replication) and Prometheus (the PodMonitor target).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: ${APP}-dragonfly-prometheus-metrics
+  name: ${APP}-dragonfly
 spec:
   podSelector:
-    matchLabels:
+    matchLabels: &labels
       app: ${APP}-dragonfly
       app.kubernetes.io/name: dragonfly
       app.kubernetes.io/part-of: dragonfly
@@ -18,6 +18,19 @@ spec:
     - Ingress
   ingress:
     - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 6379
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: database
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: dragonfly-operator
+        - podSelector:
+            matchLabels: *labels
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: observability
