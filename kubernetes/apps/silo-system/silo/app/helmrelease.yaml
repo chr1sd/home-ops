@@ -48,6 +48,8 @@ spec:
                 value: redis://:$(REDIS_PASSWORD)@silo-dragonfly:6379
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.dovis.me
+              # Address the Jellyfin-compatible listener reports to apps such as Infuse
+              SILO_JELLYFIN_PUBLIC_URL: https://silo-jellyfin.dovis.me
               SILO_SIGNUP_ENABLED: "false"
               SILO_TRUSTED_PROXIES: 10.244.0.0/16,127.0.0.0/8,::1/128
               TZ: America/New_York
@@ -101,6 +103,8 @@ spec:
           http:
             primary: true
             port: *port
+          jellyfin:
+            port: 8096
           metrics:
             port: 9090
     serviceMonitor:
@@ -109,6 +113,8 @@ spec:
           - port: metrics
     route:
       app:
+        # Keep the name it had as the only route, so adding the jellyfin route doesn't recreate it
+        forceRename: "{{ .Release.Name }}"
         annotations:
           gatus.home-operations.com/endpoint: |-
             path: /api/v2/system/identity
@@ -118,6 +124,18 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+      # Jellyfin-compatible API (Infuse, Jellyfin apps) has its own listener and hostname:
+      # its paths would collide with Silo's on silo.dovis.me
+      jellyfin:
+        hostnames:
+          - "{{ .Release.Name }}-jellyfin.dovis.me"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 8096
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
