@@ -98,6 +98,15 @@
       minimumGroupSize: 2,
     },
     {
+      description: "Silo",
+      // no releases yet, only several ordered build-N tags a day; each one can migrate
+      // the database and there is no downgrade, so take one a week
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/silo-server/silo-server"],
+      versioning: "regex:^build-(?<patch>\\d+)$",
+      schedule: ["before 6am on monday"],
+    },
+    {
       description: "Auto-merge GitHub Actions",
       matchManagers: ["github-actions"],
       automerge: true,

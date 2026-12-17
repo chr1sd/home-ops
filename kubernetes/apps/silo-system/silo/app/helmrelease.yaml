@@ -1,0 +1,137 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo
+  interval: 1h
+  # Silo backs up and migrates its database before it listens. The default 5m could roll
+  # back to the old build in the middle of a migration.
+  timeout: 15m
+  dependsOn:
+    - name: intel-device-plugin-gpu
+      namespace: kube-system
+  values:
+    controllers:
+      silo:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          # Silo drains its streams on stop
+          terminationGracePeriodSeconds: 120
+        containers:
+          app:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: build-3540@sha256:eb1827318bf035fd2ec3ea6f453a65afffd1c19f9794ac85f9e7a77f6c8e4e41
+            # The image's own entrypoint needs root and starts a bundled Postgres and Redis
+            command: ["silo"]
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres-app
+                    key: uri
+              MODE: integrated
+              PORT: &port 8080
+              REDIS_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-dragonfly
+                    key: password
+              REDIS_URL:
+                dependsOn: REDIS_PASSWORD
+                value: redis://:$(REDIS_PASSWORD)@silo-dragonfly:6379
+              SILO_METRICS_LISTEN: 0.0.0.0:9090
+              SILO_PUBLIC_URL: https://silo.dovis.me
+              TZ: America/New_York
+            envFrom:
+              - secretRef:
+                  name: silo-secret
+            probes:
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 120
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 100m
+                gpu.intel.com/i915: 1
+              limits:
+                # 16Gi of it is for the in-memory transcode volume
+                memory: 24Gi
+                gpu.intel.com/i915: 1
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            primary: true
+            port: *port
+          metrics:
+            port: 9090
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.dovis.me"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      config:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /config/silo
+      media:
+        type: nfs
+        server: lil-nas.dovis.me
+        path: /mnt/seagate-data/data
+        globalMounts:
+          - path: /data/media
+            subPath: media
+            readOnly: true
+      # Prepared downloads land here as whole files, so this one stays on disk
+      tmp:
+        type: emptyDir
+        sizeLimit: 100Gi
+      transcode:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 16Gi
+        globalMounts:
+          - path: /tmp/silo-transcode
