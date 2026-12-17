@@ -50,6 +50,9 @@ spec:
               SILO_PUBLIC_URL: https://silo.dovis.me
               # Address the Jellyfin-compatible listener reports to apps such as Infuse
               SILO_JELLYFIN_PUBLIC_URL: https://silo-jellyfin.dovis.me
+              # LAN address Silo apps switch to at home (pinned TLS on the API port), so home
+              # streams skip the Cloudflare tunnel; must match the lan service below
+              SILO_LOCAL_URL: http://10.13.17.57:8080
               SILO_SIGNUP_ENABLED: "false"
               SILO_TRUSTED_PROXIES: 10.244.0.0/16,127.0.0.0/8,::1/128
               TZ: America/New_York
@@ -99,6 +102,8 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     service:
       app:
+        # Keep the name it had as the only service
+        forceRename: "{{ .Release.Name }}"
         ports:
           http:
             primary: true
@@ -107,8 +112,19 @@ spec:
             port: 8096
           metrics:
             port: 9090
+      # Silo's local route: the API port only, on a LAN address (not port-forwarded)
+      lan:
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 10.13.17.57
+        externalTrafficPolicy: Cluster
+        ports:
+          http:
+            port: *port
     serviceMonitor:
       app:
+        service:
+          identifier: app
         endpoints:
           - port: metrics
     route:
@@ -124,6 +140,10 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
       # Jellyfin-compatible API (Infuse, Jellyfin apps) has its own listener and hostname:
       # its paths would collide with Silo's on silo.dovis.me
       jellyfin:
