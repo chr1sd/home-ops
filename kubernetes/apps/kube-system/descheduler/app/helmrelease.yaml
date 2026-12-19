@@ -13,30 +13,39 @@ spec:
     kind: Deployment
     deschedulerPolicyAPIVersion: descheduler/v1alpha2
     deschedulerPolicy:
-      metricsProviders:
-        - source: KubernetesMetrics
+      nodeSelector: node-role.kubernetes.io/control-plane
       profiles:
         - name: Default
           pluginConfig:
             - name: DefaultEvictor
               args:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: NotIn
+                      values:
+                        - plex
+                        - silo
+                nodeFit: true
                 podProtections:
+                  config:
+                    PodsWithPVC:
+                      protectedStorageClasses:
+                        - name: openebs-hostpath
                   defaultDisabled:
                     - FailedBarePods
                     - PodsWithLocalStorage
                     - SystemCriticalPods
+                  extraEnabled:
+                    - PodsWithPVC
             - name: LowNodeUtilization
               args:
-                metricsUtilization:
-                  source: KubernetesMetrics
                 thresholds:
-                  cpu: 20
-                  memory: 20
-                  pods: 20
-                targetThresholds:
                   cpu: 50
                   memory: 50
-                  pods: 50
+                targetThresholds:
+                  cpu: 80
+                  memory: 80
             - name: RemoveFailedPods
               args:
                 reasons:
