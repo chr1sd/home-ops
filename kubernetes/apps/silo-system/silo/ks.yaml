@@ -90,8 +90,6 @@ spec:
       namespace: rook-ceph
     - name: silo-database
       namespace: *namespace
-    - name: silo-search
-      namespace: *namespace
   interval: 1h
   path: ./kubernetes/apps/silo-system/silo/app
   postBuild:

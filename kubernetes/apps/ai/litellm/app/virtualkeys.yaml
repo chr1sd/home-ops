@@ -67,3 +67,15 @@ spec:
   keyAlias: n8n
   secretName: litellm-key-n8n
   secretKey: api-key
+---
+# Silo (kubernetes/apps/silo-system/silo): entered by hand in its admin UI and stored in
+# its database, so Silo never needs LiteLLM to start. Read it like the workstation key.
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: silo
+spec:
+  proxyRef: litellm
+  keyAlias: Silo
+  secretName: litellm-key-silo
+  secretKey: api-key
