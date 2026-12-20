@@ -46,6 +46,12 @@ spec:
               REDIS_URL:
                 dependsOn: REDIS_PASSWORD
                 value: redis://:$(REDIS_PASSWORD)@silo-dragonfly:6379
+              SILO_MEILISEARCH_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-search
+                    key: MEILI_MASTER_KEY
+              SILO_MEILISEARCH_URL: http://silo-search:7700
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_PUBLIC_URL: https://silo.dovis.me
               # Address the Jellyfin-compatible listener reports to apps such as Infuse
@@ -53,6 +59,7 @@ spec:
               # LAN address Silo apps switch to at home (pinned TLS on the API port), so home
               # streams skip the Cloudflare tunnel; must match the lan service below
               SILO_LOCAL_URL: http://10.13.17.57:8080
+              SILO_SEARCH_PROVIDER: meilisearch
               SILO_SIGNUP_ENABLED: "false"
               SILO_TRUSTED_PROXIES: 10.244.0.0/16,127.0.0.0/8,::1/128
               TZ: America/New_York

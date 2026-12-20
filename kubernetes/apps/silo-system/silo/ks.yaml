@@ -53,6 +53,29 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: &app silo-search
+  namespace: &namespace silo-system
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+  interval: 1h
+  path: ./kubernetes/apps/silo-system/silo/search
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: *namespace
+  wait: false
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app silo
   namespace: &namespace silo-system
 spec:
@@ -66,6 +89,8 @@ spec:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: silo-database
+      namespace: *namespace
+    - name: silo-search
       namespace: *namespace
   interval: 1h
   path: ./kubernetes/apps/silo-system/silo/app
