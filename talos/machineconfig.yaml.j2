@@ -89,8 +89,8 @@ contents: |
   hard=True
   nconnect=16
   noatime=True
-  rsize=4194304
-  wsize=4194304
+  rsize=1048576
+  wsize=1048576
 ---
 # was: machine.time. NTS is on by default and requires hostnames; 162.159.200.1/.123
 # are Cloudflare's NTP anycast IPs, so the hostname for the same service is used.
@@ -133,9 +133,8 @@ params:
   user.max_user_namespaces: "11255"
 ---
 # NFS client readahead (KiB), applied by the siderolabs/nfsrahead extension when a
-# mount is created; the kernel default is 128. The extension reads /etc/nfs.conf only
-# from the Talos 1.15 build (siderolabs/extensions#1255); 1.14 builds ignore this file
-# and apply their baked-in nfs4=16000.
+# mount is created; the kernel default is 128. The extension reads /etc/nfs.conf as of
+# Talos 1.15 (siderolabs/extensions#1255).
 apiVersion: v1alpha1
 kind: EtcFileConfig
 name: nfs.conf
