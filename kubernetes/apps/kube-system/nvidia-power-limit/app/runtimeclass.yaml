@@ -1,8 +1,0 @@
----
-# Only dcgm-exporter still references this. Talos 1.15 no longer ships the `nvidia`
-# containerd handler, so remove it once dcgm-exporter mounts the driver from the host.
-apiVersion: node.k8s.io/v1
-kind: RuntimeClass
-metadata:
-  name: nvidia
-handler: nvidia

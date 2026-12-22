@@ -664,7 +664,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "max by (gpu, namespace, pod) (DCGM_FI_DEV_GPU_UTIL{instance=~\"$node\", pod!=\"\"})",
+          "expr": "max by (gpu, namespace, pod) (DCGM_FI_DEV_GPU_UTIL{instance=~\"$node\", pod!~\"|dcgm-exporter-.*\"})",
           "legendFormat": "",
           "refId": "A",
           "instant": true,

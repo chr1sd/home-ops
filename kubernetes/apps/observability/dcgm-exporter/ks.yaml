@@ -10,7 +10,10 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    # the `nvidia` RuntimeClass that hands the exporter every card
+    # the gpu.nvidia.com DeviceClass the ResourceClaimTemplate allocates from
+    - name: dra-driver-nvidia-gpu
+      namespace: kube-system
+    # creates /dev/nvidia-uvm, which every GPU claim injects
     - name: nvidia-power-limit
       namespace: kube-system
   interval: 1h

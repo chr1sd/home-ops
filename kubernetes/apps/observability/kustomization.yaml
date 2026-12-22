@@ -19,3 +19,12 @@ resources:
   - ./unpoller/ks.yaml
   - ./radar/ks.yaml
   - ./silence-operator/ks.yaml
+patches:
+  # lets dcgm-exporter's ResourceClaimTemplate use adminAccess
+  - target:
+      kind: Namespace
+    patch: |
+      - op: add
+        path: /metadata/labels
+        value:
+          resource.kubernetes.io/admin-access: "true"
