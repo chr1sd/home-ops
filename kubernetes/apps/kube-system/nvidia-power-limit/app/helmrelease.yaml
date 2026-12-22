@@ -19,11 +19,6 @@ spec:
   values:
     controllers:
       nvidia-power-limit:
-        # One pod per GPU node: caps every card's power limit at boot, then sleeps so
-        # the DaemonSet re-applies on every node restart. The RTX 3090 defaults to 350 W;
-        # 220 W is the efficiency sweet spot: most of the tok/s for far less heat and PSU
-        # load. Keep the AI Node dashboard's Power stat (dcgm-exporter) in step.
-        # Pattern from joryirving/home-ops kube-system/nvidia-power-limit.
         type: daemonset
         containers:
           app:
@@ -31,21 +26,19 @@ spec:
               repository: docker.io/library/debian
               tag: 13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
             env:
-              # nvidia-container-runtime injects nvidia-smi and the driver libs for `all`
-              NVIDIA_VISIBLE_DEVICES: all
-              NVIDIA_DRIVER_CAPABILITIES: utility
               POWER_LIMIT_WATTS: "220"
             command:
               - /bin/bash
               - -c
               - |
                 set -euo pipefail
+                # Creates /dev/nvidia-uvm and /dev/nvidia-uvm-tools on the host
+                nvidia-modprobe -u -c 0
                 nvidia-smi -pm 1
                 nvidia-smi -pl "${POWER_LIMIT_WATTS}"
                 nvidia-smi --query-gpu=index,name,power.limit,power.max_limit --format=csv
                 exec sleep infinity
             securityContext:
-              # nvidia-smi -pl needs root and raw device access
               privileged: true
               runAsNonRoot: false
               runAsUser: 0
@@ -57,10 +50,31 @@ spec:
               limits:
                 memory: 64Mi
     defaultPodOptions:
-      runtimeClassName: nvidia
       nodeSelector:
         nvidia.com/gpu.present: "true"
       tolerations:
         - key: llm-workload
           operator: Exists
           effect: NoSchedule
+    persistence:
+      dev:
+        type: hostPath
+        hostPath: /dev
+      nvidia-modprobe:
+        type: hostPath
+        hostPath: /usr/local/bin/nvidia-modprobe
+        globalMounts:
+          - path: /usr/local/bin/nvidia-modprobe
+            readOnly: true
+      nvidia-smi:
+        type: hostPath
+        hostPath: /usr/local/bin/nvidia-smi
+        globalMounts:
+          - path: /usr/local/bin/nvidia-smi
+            readOnly: true
+      libnvidia-ml:
+        type: hostPath
+        hostPath: /usr/local/lib/libnvidia-ml.so.1
+        globalMounts:
+          - path: /usr/lib/libnvidia-ml.so.1
+            readOnly: true
