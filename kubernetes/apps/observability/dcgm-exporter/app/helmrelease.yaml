@@ -28,9 +28,6 @@ spec:
               - -f
               - /etc/dcgm-exporter/default-counters.csv
             env:
-              # nvidia-container-runtime injects every card and the driver libs
-              NVIDIA_VISIBLE_DEVICES: all
-              NVIDIA_DRIVER_CAPABILITIES: utility
               DCGM_EXPORTER_LISTEN: ":9400"
               DCGM_EXPORTER_KUBERNETES: "true"
               KUBERNETES_ENABLE_DRA: "true"
@@ -58,19 +55,26 @@ spec:
               runAsUser: 0
               runAsGroup: 0
             resources:
+              # every card plus the driver libs (defaultPodOptions.resourceClaims)
+              claims:
+                - name: gpus
               requests:
                 cpu: 50m
                 memory: 128Mi
               limits:
                 memory: 512Mi
     defaultPodOptions:
-      runtimeClassName: nvidia
+      # reads ResourceSlices to map each card to the pods holding it
+      automountServiceAccountToken: true
       nodeSelector:
         nvidia.com/gpu.present: "true"
       tolerations:
         - key: llm-workload
           operator: Exists
           effect: NoSchedule
+      resourceClaims:
+        - name: gpus
+          resourceClaimTemplateName: dcgm-exporter
     rbac:
       roles:
         dcgm-exporter:

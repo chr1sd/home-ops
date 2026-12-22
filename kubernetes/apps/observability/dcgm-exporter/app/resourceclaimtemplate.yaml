@@ -1,0 +1,17 @@
+---
+# Monitoring access to every card on the node. adminAccess ignores the workloads'
+# claims, so this never takes a card from them; it needs the
+# resource.kubernetes.io/admin-access label on the namespace.
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: dcgm-exporter
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpus
+          exactly:
+            deviceClassName: gpu.nvidia.com
+            allocationMode: All
+            adminAccess: true
