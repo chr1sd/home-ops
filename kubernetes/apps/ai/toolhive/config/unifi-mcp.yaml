@@ -25,7 +25,7 @@ kind: MCPServer
 metadata:
   name: network
 spec:
-  image: ghcr.io/sirkirby/unifi-network-mcp:0.60.3@sha256:b5b87767a6318e477ea98ef501d8efafb3c60163c98ba7a00a6785dcdc506967
+  image: ghcr.io/sirkirby/unifi-network-mcp:0.60.4@sha256:1849ff6f797237700d7ce6250ff08b1f934e47a878a6325851c47a9886b23486
   transport: streamable-http
   proxyMode: streamable-http
   proxyPort: 8080
