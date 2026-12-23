@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/unpoller/unpoller
-              tag: v5.12.0@sha256:ff716175e63256e8af7782919e6f7ca0dbf2872080f91825c09149ec12e5bce2
+              tag: v5.13.6@sha256:33952451bbf8de4d672cd1970e2e782d0d7a71adadcb87224298fe149bf57dc7
             env:
               TZ: America/New_York
               UP_UNIFI_DEFAULT_ROLE: home-ops
