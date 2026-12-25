@@ -29,13 +29,13 @@
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b/512.gif" alt="👋" width="30" height="30"> Welcome
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b/512.gif" alt="👋" width="20" height="20"> Welcome</center>
 
 Welcome to the (Kubernetes) Humble Home Lab repo. The source of truth for my bare metal cluster running on Talos Linux. The goal here is to deepen my understanding of k8s, become the GitOps mindset, and share what I learn along the way.
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f916/512.gif" alt="🤖" width="30" height="30"> Hardware
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f916/512.gif" alt="🤖" width="20" height="20"> Hardware</center>
 
 | System                | Role | CPU             | RAM        | Graphics      | Disk (boot)                  | Disk (storage)                   |
 | --------------------- | ---- | --------------- | ---------- | ------------- | ---------------------------- | -------------------------------- |
@@ -45,37 +45,37 @@ Welcome to the (Kubernetes) Humble Home Lab repo. The source of truth for my bar
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="30" height="30"> Operating System
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="20" height="20"> Operating System</center>
 
 I'm running [Talos Linux](https://www.talos.dev), an immutable, API driven operating system designed specifically for Kubernetes. Talos is configured declaritively and is a great choice for a GitOps driven workflow.
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif" alt="🚀" width="30" height="30"> Kubernetes
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif" alt="🚀" width="20" height="20"> Kubernetes</center>
 
 For me, a home lab about tinkering and learning. So I set off to learn [Kubernetes](https://kubernetes.io) with a goal to grow my skillset and have an infrastructure that allows me to scale and provide useful, locally hosted applications for my family.
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30f/512.gif" alt="🌏" width="30" height="30"> Networking
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30f/512.gif" alt="🌏" width="20" height="20"> Networking</center>
 
 My homelab network stack consists of [Ubiquiti](https://ui.com) equipment with VLANS configured for IoT, Management, DMZ, and Cameras. Networking in my cluster is handled by [Cilium](https://cilium.io/). I'm using [Envoy Gateway](https://gateway.envoyproxy.io) to manage application traffic coming into the cluster.
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4c8/512.gif" alt="📈" width="30" height="30"> Observability Stack
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4c8/512.gif" alt="📈" width="20" height="20"> Observability Stack</center>
 
 To keep a pulse on the cluster, I'm using: [Prometheus](https://prometheus.io), [Grafana](https://grafana.com), [VictoriaLogs](https://victoriametrics.com/products/victorialogs/), [Alertmanager](https://github.com/prometheus/alertmanager), [Gatus](https://github.com/TwiN/gatus), and [vlagent](https://docs.victoriametrics.com/victorialogs/vlagent/).
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f48e/512.gif" alt="💎" width="30" height="30"> Storage: Rook + Ceph
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f48e/512.gif" alt="💎" width="20" height="20"> Storage: Rook + Ceph</center>
 
 Persistent storage is provided by [Rook-Ceph](https://rook.io/), utilizing the 1TB NVMe drives on each node. Volumes are replicated across each node so if an app is rescheduled to a different node it will have access to it's data.
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2699_fe0f/512.gif" alt="⚙️" width="30" height="30"> GitOps with Flux
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2699_fe0f/512.gif" alt="⚙️" width="20" height="20"> GitOps with Flux</center>
 
 The backbone of this cluster is [Flux CD](https://fluxcd.io/) — a GitOps controller that reconciles my entire Kubernetes state from a Git repository Flux and [Renovate](https://www.mend.io/renovate/) handle most of the deployments and updates to the cluster.
 
@@ -131,7 +131,7 @@ I made a [Youtube video](https://youtu.be/aeUKOpeoiUs) that gives a general over
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f6a7/512.gif" alt="🚧" width="30" height="30"> Foundation: onedr0p's Cluster Template
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f6a7/512.gif" alt="🚧" width="20" height="20"> Foundation: onedr0p's Cluster Template</center>
 
 Special thanks to the most excellent [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template). It provides a clean, modern foundation for Talos + Flux-based clusters.
 
@@ -140,7 +140,7 @@ Special thanks to the most excellent [onedr0p/cluster-template](https://github.c
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f92f/512.gif" alt="🤯" width="30" height="30"> Start This Journey Today
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f92f/512.gif" alt="🤯" width="20" height="20"> Start This Journey Today</center>
 
 If you're interested in this type of thing, I encourage you to build your own home lab. It doesn't have to be Kubernetes. Grab ANY old computer and see what you can deploy on it.
 
@@ -150,7 +150,7 @@ You'll build some really cool stuff along the way. And your brain waves will exp
 
 ---
 
-## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f31f/512.gif" alt="🌟" width="30" height="30"> Stargazers
+## <center><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f31f/512.gif" alt="🌟" width="20" height="20"> Stargazers</center>
 
 <a href="https://www.star-history.com/?repos=chr1sd%2Fhome-ops&type=date&legend=top-left">
  <picture>
