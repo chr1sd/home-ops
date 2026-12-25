@@ -27,11 +27,15 @@
 
 </div>
 
+<br>
+
 ---
 
 <h2 align="center"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b/512.gif" alt="👋" width="20" height="20"> Welcome</h2>
 
 Welcome to the (Kubernetes) Humble Home Lab repo. The source of truth for my bare metal cluster running on Talos Linux. The goal here is to deepen my understanding of k8s, become the GitOps mindset, and share what I learn along the way.
+
+<br>
 
 ---
 
@@ -43,11 +47,15 @@ Welcome to the (Kubernetes) Humble Home Lab repo. The source of truth for my bar
 | HL15 2.0              | NAS  | AMD Epyc 7452   | 256GB DDR4 |               | 512GB NVME Mirror            | ZFS RaidZ2 Pool (12x 28TB Disks) |
 | Retired Gamer         | AI   | Intel i7-6700K  | 64GB DDR4  | 2x RTX 3090   | Kingston 1TB NVME            |                                  |
 
+<br>
+
 ---
 
 <h2 align="center"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="20" height="20"> Operating System</h2>
 
 I'm running [Talos Linux](https://www.talos.dev), an immutable, API driven operating system designed specifically for Kubernetes. Talos is configured declaritively and is a great choice for a GitOps driven workflow.
+
+<br>
 
 ---
 
@@ -55,11 +63,15 @@ I'm running [Talos Linux](https://www.talos.dev), an immutable, API driven opera
 
 For me, a home lab about tinkering and learning. So I set off to learn [Kubernetes](https://kubernetes.io) with a goal to grow my skillset and have an infrastructure that allows me to scale and provide useful, locally hosted applications for my family.
 
+<br>
+
 ---
 
 <h2 align="center"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30f/512.gif" alt="🌏" width="20" height="20"> Networking</h2>
 
 My homelab network stack consists of [Ubiquiti](https://ui.com) equipment with VLANS configured for IoT, Management, DMZ, and Cameras. Networking in my cluster is handled by [Cilium](https://cilium.io/). I'm using [Envoy Gateway](https://gateway.envoyproxy.io) to manage application traffic coming into the cluster.
+
+<br>
 
 ---
 
@@ -67,11 +79,15 @@ My homelab network stack consists of [Ubiquiti](https://ui.com) equipment with V
 
 To keep a pulse on the cluster, I'm using: [Prometheus](https://prometheus.io), [Grafana](https://grafana.com), [VictoriaLogs](https://victoriametrics.com/products/victorialogs/), [Alertmanager](https://github.com/prometheus/alertmanager), [Gatus](https://github.com/TwiN/gatus), and [vlagent](https://docs.victoriametrics.com/victorialogs/vlagent/).
 
+<br>
+
 ---
 
 <h2 align="center"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f48e/512.gif" alt="💎" width="20" height="20"> Storage: Rook + Ceph</h2>
 
 Persistent storage is provided by [Rook-Ceph](https://rook.io/), utilizing the 1TB NVMe drives on each node. Volumes are replicated across each node so if an app is rescheduled to a different node it will have access to it's data.
+
+<br>
 
 ---
 
@@ -129,6 +145,8 @@ I made a [Youtube video](https://youtu.be/aeUKOpeoiUs) that gives a general over
   <img src="https://github.com/user-attachments/assets/2dab1c6f-7b27-4b94-a7ad-a6d9c5b17c78" alt="Youtube Video" width="300">
 </a>
 
+<br>
+
 ---
 
 <h2 align="center"><img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f6a7/512.gif" alt="🚧" width="20" height="20"> Foundation: onedr0p's Cluster Template</h2>
@@ -137,6 +155,8 @@ Special thanks to the most excellent [onedr0p/cluster-template](https://github.c
 
 [![Flux Cluster Template](https://img.shields.io/badge/Cluster%20Template-1f6feb?style=for-the-badge)](https://github.com/onedr0p/cluster-template)
 [![Flux Cluster Template Stars](https://img.shields.io/github/stars/onedr0p/cluster-template?style=for-the-badge&color=1f6feb)](https://github.com/onedr0p/cluster-template)
+
+<br>
 
 ---
 
@@ -147,6 +167,8 @@ If you're interested in this type of thing, I encourage you to build your own ho
 Embrace the process. It will be infuriating at times, blissful at others.
 
 You'll build some really cool stuff along the way. And your brain waves will expand.
+
+<br>
 
 ---
 
