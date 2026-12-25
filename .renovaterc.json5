@@ -218,6 +218,13 @@
       commitMessageTopic: "{{depName}}",
       addLabels: ["renovate/talos"],
     },
+    {
+      description: "Talos Release Candidates",
+      // the default semver-coerced drops -rc.N, so v1.15.0-rc.0 equals v1.15.0 and
+      // Renovate never offers the final release
+      matchPackageNames: ["siderolabs/talos"],
+      versioning: "semver",
+    },
   ],
   customDatasources: {
     "grafana-dashboards": {
