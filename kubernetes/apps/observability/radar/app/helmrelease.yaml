@@ -25,6 +25,7 @@ spec:
   uninstall:
     keepHistory: false
   values:
+    allowedHosts: ["radar.dovis.me"]
     image:
       repository: ghcr.io/skyhook-io/radar
       tag: 1.25.0@sha256:e4f04237306eb2e8a00d14a53cf25314372d92ac88362b833ca1ec173ab481d3
