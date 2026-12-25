@@ -13,7 +13,7 @@
 
 <div align="center">
 
-<img src="https://github.com/user-attachments/assets/12388280-dabe-49c5-a06d-09857e9f0d49" align="center" width="800px" height="149px"/>
+<img src=".github/assets/banner.webp" alt="Home lab banner" align="center" width="800"/>
 
 </div>
 </br>
