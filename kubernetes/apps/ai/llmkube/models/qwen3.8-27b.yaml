@@ -35,7 +35,7 @@ metadata:
 spec:
   modelRef: qwen3.8-27b
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:c6ad467a2ce52c369a72e9f81140c0ebfd725b176f1351dfdb247d8d96d79f47
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:c2a5213104868a3620e65d19d7610433783f59bdd08595425d9b7b3f47acf631
   rolloutPolicy:
     waitForIdle: false # https://github.com/defilantech/LLMKube/pull/1794
     idleTimeoutSeconds: 86400
