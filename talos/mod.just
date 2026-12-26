@@ -1,7 +1,7 @@
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-# Talos machine configs are rendered from Jinja templates in this dir, with
-# secrets resolved from 1Password at render time (see the root `template` helper).
+# Talos machine configs are rendered from Jinja templates in this dir. Their secrets
+# come from one 1Password document, the `talosctl gen secrets` bundle (see `secrets`).
 # talos_version / kubernetes_version below are the single source of truth for image
 # tags (Renovate bumps them here; the templates receive them via -D):
 #   just template <tmpl> | ... -> talosctl machineconfig patch
@@ -22,6 +22,11 @@ default:
 [private]
 role node:
     @[[ -f "{{ source_directory() }}/nodes/worker/{{ node }}.yaml.j2" ]] && echo worker || echo controlplane
+
+# The Talos secrets bundle (output of `talosctl gen secrets`)
+[private]
+secrets:
+    @op document get talos-secrets --vault k8s
 
 # Node IP as declared in its BondConfig (every node has a bond0, even single-link workers)
 [private]
@@ -53,15 +58,13 @@ download-image role='controlplane':
 talosconfig:
     #!/usr/bin/env bash
     set -euo pipefail
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
-    # Reconstruct the secrets bundle from 1Password, then mint a fresh admin
-    # talosconfig signed by the existing cluster CA (no cluster access needed).
-    just template "{{ source_directory() }}/talossecret.yaml.j2" > "$tmp/secrets.yaml"
+    # Mint a fresh admin talosconfig signed by the existing cluster CA (no cluster
+    # access needed).
+    secrets=$(just talos secrets)
     talosctl gen config kubernetes https://10.13.17.17:6443 \
-        --with-secrets "$tmp/secrets.yaml" \
+        --with-secrets /dev/stdin \
         --output-types talosconfig \
-        --output "{{ justfile_directory() }}/talosconfig" --force
+        --output "{{ justfile_directory() }}/talosconfig" --force <<<"$secrets"
     talosctl --talosconfig "{{ justfile_directory() }}/talosconfig" \
         config endpoint 10.13.17.22 10.13.17.23 10.13.17.24
     # Default nodes (all three) so `talosctl` without -n and the reset recipe work
@@ -75,10 +78,15 @@ render node:
     set -euo pipefail
     role=$(just talos role "{{ node }}")
     schematic=$(just talos schematic-id "$role")
-    talosctl machineconfig patch \
-        <(just template "{{ source_directory() }}/machineconfig.yaml.j2" -D schematic="$schematic" -D talos_version="{{ talos_version }}" -D kubernetes_version="{{ kubernetes_version }}") \
-        --patch @<(just template "{{ source_directory() }}/${role}.yaml.j2" -D kubernetes_version="{{ kubernetes_version }}") \
-        --patch @<(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2")
+    # Render into variables first: a failure inside <(...) would go unnoticed and
+    # patch with an empty file.
+    secrets=$(just talos secrets)
+    base=$(just template "{{ source_directory() }}/machineconfig.yaml.j2" - -D schematic="$schematic" -D talos_version="{{ talos_version }}" -D kubernetes_version="{{ kubernetes_version }}" <<<"$secrets")
+    role_patch=$(just template "{{ source_directory() }}/${role}.yaml.j2" - -D kubernetes_version="{{ kubernetes_version }}" <<<"$secrets")
+    node_patch=$(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2")
+    talosctl machineconfig patch <(printf '%s\n' "$base") \
+        --patch @<(printf '%s\n' "$role_patch") \
+        --patch @<(printf '%s\n' "$node_patch")
 
 [doc("Dry-run a node's rendered config against what is applied")]
 diff node:

@@ -66,8 +66,9 @@ Unknown.
   settings are injected cluster-wide by `kubernetes/flux/cluster/ks.yaml`; their
   absence on an individual HelmRelease is normal.
 - Secrets are `ExternalSecret` resources against `ClusterSecretStore`
-  `onepassword-connect`. Talos templates keep `op://k8s/...` references that are
-  resolved at render time — that is the intended pattern, not a leaked secret.
+  `onepassword-connect`. Talos templates use placeholders such as `{{ certs.os.key }}`,
+  filled at render time from the 1Password document `talos-secrets` — that is the
+  intended pattern, not a leaked secret.
 - Generated in-cluster secrets (external-secrets `Password` generators, operator-minted
   credentials such as CloudNativePG's `<app>-app`) are acceptable where nothing
   outside the cluster needs the value.
