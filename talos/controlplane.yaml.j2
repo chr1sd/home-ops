@@ -7,18 +7,18 @@
 machine:
   type: controlplane
   ca:
-    crt: op://k8s/talos/MACHINE_CA_CRT
-    key: op://k8s/talos/MACHINE_CA_KEY
+    crt: {{ certs.os.crt }}
+    key: {{ certs.os.key }}
 cluster:
   ca:
-    crt: op://k8s/talos/CLUSTER_CA_CRT
-    key: op://k8s/talos/CLUSTER_CA_KEY
+    crt: {{ certs.k8s.crt }}
+    key: {{ certs.k8s.key }}
   aggregatorCA:
-    crt: op://k8s/talos/CLUSTER_AGGREGATORCA_CRT
-    key: op://k8s/talos/CLUSTER_AGGREGATORCA_KEY
+    crt: {{ certs.k8saggregator.crt }}
+    key: {{ certs.k8saggregator.key }}
   serviceAccount:
-    key: op://k8s/talos/CLUSTER_SERVICEACCOUNT_KEY
-  secretboxEncryptionSecret: op://k8s/talos/CLUSTER_SECRETBOXENCRYPTIONSECRET
+    key: {{ certs.k8sserviceaccount.key }}
+  secretboxEncryptionSecret: {{ secrets.secretboxencryptionsecret }}
   apiServer:
     image: registry.k8s.io/kube-apiserver:{{ kubernetes_version }}
     certSANs:
@@ -59,8 +59,8 @@ cluster:
     disabled: true
   etcd:
     ca:
-      crt: op://k8s/talos/CLUSTER_ETCD_CA_CRT
-      key: op://k8s/talos/CLUSTER_ETCD_CA_KEY
+      crt: {{ certs.etcd.crt }}
+      key: {{ certs.etcd.key }}
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
     advertisedSubnets:

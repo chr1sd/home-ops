@@ -1,6 +1,7 @@
 ---
 # Base machine config applied to every node (Talos 1.14 multi-document layout).
-# Secrets are 1Password references resolved by `op inject` at render time.
+# Secrets come from the Talos secrets bundle (the 1Password document `talos-secrets`),
+# which talos/mod.just passes in as template data.
 # {{ schematic }}, {{ talos_version }} and {{ kubernetes_version }} are passed via
 # `minijinja-cli -D ...` from talos/mod.just (the single source of truth for versions).
 #
@@ -13,18 +14,18 @@ version: v1alpha1
 debug: false
 persist: true
 machine:
-  token: op://k8s/talos/MACHINE_TOKEN
+  token: {{ trustdinfo.token }}
   ca:
-    crt: op://k8s/talos/MACHINE_CA_CRT
+    crt: {{ certs.os.crt }}
   certSANs:
     - "127.0.0.1"
     - "10.13.17.17"
   features:
     diskQuotaSupport: true
 cluster:
-  token: op://k8s/talos/CLUSTER_TOKEN
+  token: {{ secrets.bootstraptoken }}
   ca:
-    crt: op://k8s/talos/CLUSTER_CA_CRT
+    crt: {{ certs.k8s.crt }}
   clusterName: kubernetes
   controlPlane:
     endpoint: https://10.13.17.17:6443
@@ -152,8 +153,8 @@ port: 7445
 # was: cluster.id / cluster.secret (same base64 values)
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: op://k8s/talos/CLUSTER_ID
-clusterSecret: op://k8s/talos/CLUSTER_SECRET
+clusterID: {{ cluster.id }}
+clusterSecret: {{ cluster.secret }}
 ---
 # was: cluster.discovery (service registry; the Kubernetes registry stays disabled)
 apiVersion: v1alpha1

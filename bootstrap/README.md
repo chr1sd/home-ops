@@ -30,8 +30,8 @@ network. [External Secrets](https://external-secrets.io) pulls application secre
 
 Two ideas make the bootstrap work:
 
-- **No secrets live in this repo.** Every secret is an `op://…` reference that is
-  resolved from 1Password at apply time with `op inject`. See
+- **No secrets live in this repo.** Every secret is read from 1Password at apply time,
+  either as an `op://…` reference or, for Talos, from one secrets document. See
   [How secrets work](#how-secrets-work).
 - **Machine configs are rendered, not stored.** Talos configs are Jinja templates in
   [`talos/`](../talos) rendered by `minijinja-cli`, with secrets injected from 1Password.
@@ -188,7 +188,7 @@ waiting to be told what to be.
     ```
 
     This mints an admin `talosconfig` — the credential `talosctl` uses to reach the
-    Talos API — from the cluster CA stored in the 1Password `talos` item. It's written to
+    Talos API — from the cluster CA in the 1Password `talos-secrets` document. It's written to
     the repo root and gitignored (mise points `TALOSCONFIG` there). The `etcd` and
     `kubeconfig` bootstrap stages need it.
 
@@ -200,19 +200,26 @@ All secrets live in the `k8s` vault. The bootstrap needs the three items below t
 **before** you run it — everything else (app passwords, Cloudflare, the kopiur repo
 password, etc.) is pulled by External Secrets automatically once the cluster is up.
 
-| Item (`op://k8s/<item>`) | Fields                                                                                                                                                                                                                                                                                                            | Used for                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `talos`                  | `MACHINE_TOKEN`, `MACHINE_CA_CRT`, `MACHINE_CA_KEY`, `CLUSTER_ID`, `CLUSTER_SECRET`, `CLUSTER_TOKEN`, `CLUSTER_SECRETBOXENCRYPTIONSECRET`, `CLUSTER_CA_CRT`, `CLUSTER_CA_KEY`, `CLUSTER_AGGREGATORCA_CRT`, `CLUSTER_AGGREGATORCA_KEY`, `CLUSTER_SERVICEACCOUNT_KEY`, `CLUSTER_ETCD_CA_CRT`, `CLUSTER_ETCD_CA_KEY` | The Talos cluster's root secrets and CAs, injected into every node's config                     |
-| `1password`              | `OP_SESSION_JSON`, `OP_CONNECT_TOKEN`                                                                                                                                                                                                                                                                             | Credentials for the in-cluster 1Password Connect server, so External Secrets can read the vault |
-| `github-deploy-key`      | `identity`, `known_hosts`                                                                                                                                                                                                                                                                                         | The SSH key Flux uses to pull this repo                                                         |
+| Item (`op://k8s/<item>`) | Fields                                              | Used for                                                                                        |
+| ------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `talos-secrets`          | A document: the whole `talosctl gen secrets` output | The Talos cluster's root secrets and CAs, rendered into every node's config                     |
+| `1password`              | `OP_SESSION_JSON`, `OP_CONNECT_TOKEN`               | Credentials for the in-cluster 1Password Connect server, so External Secrets can read the vault |
+| `github-deploy-key`      | `identity`, `known_hosts`                           | The SSH key Flux uses to pull this repo                                                         |
 
 How to create each:
 
-- **`talos`** — these 14 values are your Talos secret bundle. If you are migrating from a
-  `talsecret.sops.yaml`, generate the item with
-  [`.private/populate-1password-talos.sh`](../.private) (it reads the decrypted bundle and
-  writes each field, no plaintext to disk). For a brand-new cluster, generate a fresh
-  bundle with `talosctl gen secrets` and split its values into these fields.
+- **`talos-secrets`** — your Talos secrets bundle, stored whole. For a brand-new cluster,
+  generate one straight into 1Password, with nothing written to disk:
+
+    ```sh
+    talosctl gen secrets -o - |
+        op document create - --vault k8s --title talos-secrets --file-name talos-secrets.yaml
+    ```
+
+    > [!CAUTION]
+    > Never replace this document while the cluster it belongs to is still running. New
+    > secrets do not match the live nodes.
+
 - **`github-deploy-key`** — create a repo deploy key
   ([GitHub docs](https://fluxcd.io/flux/installation/bootstrap/github/#github-deploy-key-authentication)),
   add the public half to the repo's Deploy Keys, and store the private key as `identity`
@@ -225,14 +232,16 @@ How to create each:
   `OP_CONNECT_TOKEN`.
 
 > ⭐ The item names, fields, and vault are referenced in the `op://…` paths inside
-> [`bootstrap/kustomize/apps/`](kustomize/apps) and the `talos/*.yaml.j2` templates.
-> Change those references if you use a different vault or item layout.
+> [`bootstrap/kustomize/apps/`](kustomize/apps), and in the `secrets` recipes in
+> [`bootstrap/mod.just`](mod.just) and [`talos/mod.just`](../talos/mod.just). Change
+> those if you use a different vault or item layout.
 
 Confirm everything resolves before bootstrapping — this renders the bootstrap secrets and
-should print without error:
+one node's Talos config, and should print without error:
 
 ```sh
 kustomize build bootstrap/kustomize/apps | op inject >/dev/null && echo "secrets OK"
+just talos render kvrnts-1 >/dev/null && echo "talos OK"
 ```
 
 ---
@@ -285,7 +294,7 @@ The command runs these stages in order (defined in [`bootstrap/mod.just`](mod.ju
    failing until its controller catches up.
 8. **apps** — `helmfile sync` of the minimal chain Flux needs before it can take over:
    `cilium → coredns → spegel → cert-manager → external-secrets → onepassword-connect →
-flux-operator → flux-instance`. Chart, version, and values for each come straight from
+   flux-operator → flux-instance`. Chart, version, and values for each come straight from
    that app's manifests under `kubernetes/apps/`, so bootstrap installs exactly what Flux
    will reconcile.
 
@@ -347,8 +356,9 @@ There is no SOPS and no encrypted secret file in this repo. Two mechanisms cover
 everything:
 
 - **At bootstrap**, before any controller exists, secrets are `op://…` references in
-  plain manifests and Talos templates. `op inject` (using your signed-in `op` session)
-  replaces them with real values at the moment they're applied. This is how the three
+  plain manifests. `op inject` (using your signed-in `op` session) replaces them with
+  real values at the moment they're applied. Talos configs work the same way, except that
+  the templates take their values from the `talos-secrets` document. This is how the three
   root secrets in Stage 3 get in.
 - **After bootstrap**, [External Secrets](https://external-secrets.io) + the in-cluster
   1Password Connect server pull every other secret from the `k8s` vault on a schedule.
@@ -424,7 +434,7 @@ If you're building your own from this repo, the files to change are:
   extensions for your hardware.
 - [`bootstrap/mod.just`](mod.just) — the `controller` IP the bootstrap targets.
 - [`.mise.toml`](../.mise.toml) — the `TALOSCONFIG`/`KUBECONFIG` paths if you relocate them.
-- The `op://…` references throughout — repoint them at your vault and items.
+- The `op://…` references and `op` commands throughout — repoint them at your vault and items.
 
 ---
 
