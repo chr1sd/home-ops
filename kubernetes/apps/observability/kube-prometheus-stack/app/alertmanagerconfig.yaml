@@ -24,13 +24,13 @@ spec:
             matchType: =
       # Hermes writes a first assessment of every alert (ai/hermes, skill alert-triage).
       # Hardware, node and endpoint alerts carry the exporter's namespace, so they are
-      # grouped by alert; everything else gets one investigation per namespace, not one
-      # per symptom.
+      # grouped by alert. So are Flux alerts: one cause can break apps in many namespaces.
+      # Everything else gets one investigation per namespace, not one per symptom.
       - receiver: hermes
         continue: true
         matchers:
           - name: alertname
-            value: &by_alert (UPS|Node|KubeNode|Kubelet|KubeAPI|SmartDevice|Zfs|etcd|Gatus|LanProbe|TargetDown|DockerhubRateLimit|VictoriaLogsCollector).*
+            value: &by_alert (UPS|Node|KubeNode|Kubelet|KubeAPI|SmartDevice|Zfs|etcd|Gatus|LanProbe|TargetDown|DockerhubRateLimit|Flux|VictoriaLogsCollector).*
             matchType: =~
         groupBy: [alertname]
         groupWait: 1m

@@ -52,6 +52,9 @@ human decides and acts. You cannot change anything, so never say that you did.
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | KubePodNotReady, KubeContainerWaiting, KubePodCrashLooping | Pod events, waiting reason, previous logs. Pending: node resources and volumes.                                        |
 | KubeDeploymentReplicasMismatch, KubeDaemonSetRolloutStuck  | Newest pod of the rollout, then what changed.                                                                          |
+| FluxResourceNotReady                                       | Its Ready message, source, revisions and `status.history`. Started together: one shared cause? If not, newest first.   |
+| FluxDependencyStuck                                        | Objects with reason DependencyNotReady, then the `dependsOn` they share: failing, missing or suspended?                |
+| FluxMetricsMissing                                         | `up{job="flux-operator"}`, then the flux-operator pod in `flux-system`.                                                |
 | OomKilled                                                  | Which container, its memory limit, `container_memory_working_set_bytes` over the last day. Sudden spike or slow climb? |
 | TargetDown                                                 | `up == 0`, then the target's pod and Service. It shows that a scrape fails, not why.                                   |
 | NodeDiskIOSaturation, NodeMemoryHighUtilization            | Which node, which pods use the most, whether a backup or Ceph recovery is running.                                     |
