@@ -7,3 +7,13 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
+configMapGenerator:
+  - name: hermes-relay
+    files:
+      - Caddyfile=./resources/Caddyfile
+  - name: hermes-alert-triage
+    files:
+      - SKILL.md=./resources/alert-triage/SKILL.md
+      - format-alerts.py=./resources/alert-triage/format-alerts.py
+generatorOptions:
+  disableNameSuffixHash: true

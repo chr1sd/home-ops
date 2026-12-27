@@ -99,6 +99,10 @@ spec:
             matchLabels:
               app.kubernetes.io/name: virtualmcpserver
               app.kubernetes.io/instance: mcp-gateway
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: virtualmcpserver
+              app.kubernetes.io/instance: triage-gateway
       ports:
         - protocol: TCP
           port: 8080
