@@ -86,7 +86,8 @@ spec:
               # the plugin ignores and falls back to localhost). memini runs without
               # per-client auth here, so no MEMINI_API_KEY.
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
-              MEMINI_NAMESPACE: hermes
+              # shared with alert triage, Claude Code and opencode, so a note saved in chat reaches them
+              MEMINI_NAMESPACE: default
               LITELLM_API_KEY:
                 valueFrom:
                   secretKeyRef:
