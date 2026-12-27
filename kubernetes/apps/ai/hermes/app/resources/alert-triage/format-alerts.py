@@ -26,9 +26,8 @@ payload = json.load(sys.stdin)
 common = payload.get("commonLabels") or {}
 alerts = payload.get("alerts") or []
 
-lines = [f"Shared labels: {pairs(common) or 'none'}", f"Alerts in this message: {len(alerts)}"]
-if payload.get("truncatedAlerts"):
-    lines.append(f"Alerts left out by Alertmanager: {clean(payload['truncatedAlerts'])}")
+total = len(alerts) + int(payload.get("truncatedAlerts") or 0)
+lines = [f"Shared labels: {pairs(common) or 'none'}", f"Total alerts: {total} ({len(alerts)} listed below)"]
 for number, alert in enumerate(alerts, 1):
     lines.append(f"{number}. {clean(alert.get('status', 'unknown'))} since {clean(alert.get('startsAt', 'unknown'))}")
     lines.append(f"   labels: {pairs(alert.get('labels') or {}, skip=common) or 'same as shared'}")

@@ -25,7 +25,6 @@ spec:
             - kubectl_top
             - diagnose_pod_crash
             - detect_pending_pods
-            - check_pod_health
             - trace_service_chain
             - get_nodes_summary
         - workload: flux
