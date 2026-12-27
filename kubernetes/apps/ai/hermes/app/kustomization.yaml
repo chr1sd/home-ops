@@ -15,5 +15,9 @@ configMapGenerator:
     files:
       - SKILL.md=./resources/alert-triage/SKILL.md
       - format-alerts.py=./resources/alert-triage/format-alerts.py
+  - name: hermes-after-merge
+    files:
+      - SKILL.md=./resources/after-merge/SKILL.md
+      - after-merge.py=./resources/after-merge/after-merge.py
 generatorOptions:
   disableNameSuffixHash: true
