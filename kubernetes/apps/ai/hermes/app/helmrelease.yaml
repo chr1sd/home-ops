@@ -56,6 +56,19 @@ spec:
                     echo "WARN: memini plugin fetch failed; starting with whatever is present"
                   fi
                 fi
+                # Two defaults have no setting. Transcripts turn back on if memini is down when
+                # a chat starts, and a note saved without a tier expires after 72 hours.
+                PLUGIN="$PLUGIN_DIR/__init__.py"
+                if [ -f "$PLUGIN" ]; then
+                  sed -i \
+                    -e 's/settings\["capture"\] if isinstance(settings.get("capture"), bool) else True/settings.get("capture") is True/' \
+                    -e 's/^            tier = args.get("tier")$/            tier = args.get("tier") or (None if args.get("id") else "semantic")/' \
+                    -e 's/(omit to let the server classify from the content)/(omit for semantic)/' "$PLUGIN"
+                  for want in 'settings.get("capture") is True' 'else "semantic")' '(omit for semantic)'; do
+                    grep -qF "$want" "$PLUGIN" || { echo "ERROR: memini plugin changed, update the edits above: $want"; exit 1; }
+                  done
+                  chown 1000:1000 "$PLUGIN"
+                fi
         containers:
           app:
             image: &image
