@@ -34,6 +34,8 @@ spec:
             env:
               MEMINI_BACKEND: sqlite
               MEMINI_DEFAULT_NAMESPACE: default
+              # no automatic transcripts: chats and alert text would fill the memory every agent reads
+              MEMINI_CLIENT_DEFAULTS: '{"capture":false}'
               MEMINI_EMBED_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
               MEMINI_EMBED_MODEL: embed # Qwen3-Embedding-0.6B, 1024-dim, 32k ctx
               MEMINI_EMBED_DIMS: "1024"
@@ -61,7 +63,7 @@ spec:
               MEMINI_RERANK_POOL: "5"
               MEMINI_RERANK_MAX_DOC_CHARS: "4096"
               MEMINI_PROMOTE_MIN_ACCESS: "3"
-              MEMINI_DEMOTE_AFTER: 72h
+              MEMINI_DEMOTE_AFTER: "0" # keep saved facts nobody has looked up yet; short-term tiers still expire
               MEMINI_TIMEOUT_MS: "55000"
               MEMINI_EMBED_API_KEY:
                 valueFrom:
