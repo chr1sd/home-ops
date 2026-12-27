@@ -1,0 +1,28 @@
+# Alertmanager can send a bearer token but no custom header; Hermes webhooks accept a plain
+# token only as X-Gitlab-Token. This checks the first and forwards with the second.
+{
+	admin off
+	auto_https off
+}
+
+:8645 {
+	@triage {
+		method POST
+		path /webhooks/alert-triage
+		header Authorization "Bearer {$ALERT_WEBHOOK_TOKEN}"
+	}
+	handle @triage {
+		reverse_proxy 127.0.0.1:8644 {
+			header_up X-Gitlab-Token {$ALERT_WEBHOOK_TOKEN}
+			header_up -Authorization
+			# Hermes dedupes on this; without it, on the millisecond
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+	handle /healthz {
+		respond 200
+	}
+	handle {
+		respond 401
+	}
+}

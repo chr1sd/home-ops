@@ -28,6 +28,8 @@ spec:
                 set -euo pipefail
                 cp /tmp/config.yaml /opt/data/config.yaml
                 chown 1000:1000 /opt/data/config.yaml
+                # before the read-only script mount creates it as root
+                mkdir -p /opt/data/scripts
                 # Hermes runs as 1000:1000 here (HERMES_UID/GID below remap the image's
                 # hermes user from its build-time 10000) so kopiur's mover — 1000 like every
                 # other app — can read the volume. The image's boot hook chowns only a fixed
@@ -115,6 +117,42 @@ spec:
               - containerPort: &dashboard_port 9119
                 name: http
                 protocol: TCP
+          # Alertmanager webhook entry point; the webhook listener itself is loopback only.
+          relay:
+            image:
+              repository: docker.io/library/caddy
+              tag: 2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+            env:
+              ALERT_WEBHOOK_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermes
+                    key: ALERT_WEBHOOK_TOKEN
+            probes:
+              liveness: &relay_probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &relay_port 8645
+              readiness: *relay_probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              # the caddy binary carries this file capability and won't exec without it
+              capabilities:
+                drop: ["ALL"]
+                add: ["NET_BIND_SERVICE"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            ports:
+              - containerPort: *relay_port
+                name: http
+                protocol: TCP
     defaultPodOptions:
       securityContext:
         fsGroup: 1000
@@ -132,6 +170,11 @@ spec:
         ports:
           http:
             port: *dashboard_port
+      relay:
+        controller: hermes
+        ports:
+          http:
+            port: *relay_port
     route:
       dashboard:
         hostnames:
@@ -146,11 +189,43 @@ spec:
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /opt/data
+        # not globalMounts: the relay has no business with Hermes' data
+        advancedMounts:
+          hermes:
+            init: &data_mount
+              - path: /opt/data
+            app: *data_mount
+            dashboard: *data_mount
       configmap:
         type: configMap
         name: "{{ .Release.Name }}-config"
-        globalMounts:
-          - path: /tmp/config.yaml
-            subPath: config.yaml
+        advancedMounts:
+          hermes:
+            init: &config_mount
+              - path: /tmp/config.yaml
+                subPath: config.yaml
+            app: *config_mount
+            dashboard: *config_mount
+      relay:
+        type: configMap
+        name: "{{ .Release.Name }}-relay"
+        advancedMounts:
+          hermes:
+            relay:
+              - path: /etc/caddy/Caddyfile
+                subPath: Caddyfile
+                readOnly: true
+      # git-owned skill, outside $HERMES_HOME/skills so the agent can't edit it
+      alert-triage:
+        type: configMap
+        name: "{{ .Release.Name }}-alert-triage"
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/skills/alert-triage/SKILL.md
+                subPath: SKILL.md
+                readOnly: true
+              # route scripts must live under $HERMES_HOME/scripts
+              - path: /opt/data/scripts/format-alerts.py
+                subPath: format-alerts.py
+                readOnly: true

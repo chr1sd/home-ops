@@ -12,6 +12,7 @@ resources:
   - ./logs-mcp.yaml
   - ./memini-proxy.yaml
   - ./virtualmcpserver.yaml
+  - ./triage-gateway.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
   - ./securitypolicy.yaml

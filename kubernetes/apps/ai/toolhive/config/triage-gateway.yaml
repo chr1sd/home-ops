@@ -1,0 +1,101 @@
+---
+# The tools Hermes gets while triaging an alert, and nothing more. Separate from
+# mcp-gateway because alert and log text is untrusted: no memory write tools, and about
+# 40 tools instead of 170+, which a local model picks from more reliably. In-cluster only
+# (no HTTPRoute). Same backends and filter rules as virtualmcpserver.yaml.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: triage-gateway
+spec:
+  groupRef:
+    name: mcp-tools
+  config:
+    aggregation:
+      conflictResolution: prefix
+      conflictResolutionConfig:
+        prefixFormat: "{workload}_"
+      defaultToolVisibility: deny
+      tools:
+        - workload: kubectl
+          filter:
+            - kubectl_get
+            - kubectl_describe
+            - kubectl_logs
+            - kubectl_top
+            - diagnose_pod_crash
+            - detect_pending_pods
+            - check_pod_health
+            - trace_service_chain
+            - get_nodes_summary
+        - workload: flux
+          filter:
+            - get_flux_instance
+            - get_kubernetes_resources
+            - get_kubernetes_events
+            - trace_kubernetes_resource
+        - workload: talos
+          filter:
+            - talos_health
+            - talos_dmesg
+            - talos_memory
+            - talos_service_list
+            - talos_service_logs
+            - talos_disk_usage
+            - talos_etcd_status
+            - talos_etcd_alarms
+        - workload: metrics
+          filter:
+            - execute_query
+            - execute_range_query
+          overrides:
+            execute_query:
+              description: >-
+                Execute a PromQL instant query against Prometheus. Always aggregate or filter
+                by label; a bare selector can return thousands of series. To find metric
+                names, use count by (__name__) ({__name__=~".*keyword.*"}). To find down
+                scrape targets, use up == 0. To see firing alerts, use
+                ALERTS{alertstate="firing"}.
+        - workload: logs
+          filter:
+            - query
+            - hits
+            - facets
+            - field_names
+            - field_values
+            - streams
+            - stats_query
+            - stats_query_range
+        - workload: network
+          filter:
+            - unifi_get_network_health
+            - unifi_get_device_stats
+            - unifi_list_alarms
+            - unifi_get_gateway_stats
+        - workload: memini
+          filter:
+            - memory_recall
+            - memory_get
+  incomingAuth:
+    type: anonymous
+  outgoingAuth:
+    source: discovered
+  # same Dragonfly as mcp-gateway, separate keys
+  sessionStorage:
+    provider: redis
+    address: toolhive-config-dragonfly.ai.svc.cluster.local:6379
+    db: 0
+    keyPrefix: "toolhive:vmcp-triage:"
+    passwordRef:
+      name: toolhive-config-dragonfly
+      key: password
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: vmcp
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
