@@ -229,3 +229,15 @@ spec:
               - path: /opt/data/scripts/format-alerts.py
                 subPath: format-alerts.py
                 readOnly: true
+      after-merge:
+        type: configMap
+        name: "{{ .Release.Name }}-after-merge"
+        advancedMounts:
+          hermes:
+            app:
+              - path: /opt/skills/after-merge/SKILL.md
+                subPath: SKILL.md
+                readOnly: true
+              - path: /opt/data/scripts/after-merge.py
+                subPath: after-merge.py
+                readOnly: true
