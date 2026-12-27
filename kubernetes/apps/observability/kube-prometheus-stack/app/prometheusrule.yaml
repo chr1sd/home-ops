@@ -32,3 +32,48 @@ spec:
             description: >-
               Memory is filling up at {{ $labels.instance }}, has been above 99% for the last 15 minutes,
               is currently at {{ printf "%.2f" $value }}%.
+    # Lives here, not with flux-operator, which deploys before the PrometheusRule CRD exists.
+    - name: custom.flux.rules
+      rules:
+        # ready and reason are aggregated away so a retry doesn't restart the 15 minutes.
+        # Objects waiting on a dependency are left out: the cause alerts, and
+        # FluxDependencyStuck covers a cause that can't (missing or suspended).
+        - alert: FluxResourceNotReady
+          expr: |-
+            label_replace(
+              max by (exported_namespace, kind, name) (
+                {__name__=~"flux_resource_info|flux_instance_info", ready!="True", suspended!="True", reason!="DependencyNotReady"}
+              ),
+              "namespace", "$1", "exported_namespace", "(.*)"
+            )
+          for: 15m
+          # A merge briefly turns a failing object into a waiting one; without this the
+          # alert would resolve and be sent again.
+          keep_firing_for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.kind }} {{ $labels.namespace }}/{{ $labels.name }} is not ready."
+            description: >-
+              {{ $labels.kind }} {{ $labels.name }} in {{ $labels.namespace }} has not been ready
+              for 15 minutes.
+        - alert: FluxDependencyStuck
+          expr: count(flux_resource_info{reason="DependencyNotReady", suspended!="True"}) > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Flux objects are stuck waiting on a dependency.
+            description: >-
+              {{ $value }} Flux objects have waited over an hour on a dependency that is failing,
+              missing or suspended.
+        - alert: FluxMetricsMissing
+          expr: absent(flux_resource_info)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Flux status metrics are missing.
+            description: >-
+              No Flux status has reached Prometheus for 15 minutes, so Flux failures would go
+              unnoticed.
