@@ -8,6 +8,8 @@ resources:
   - ./flux-mcp.yaml
   - ./talos-mcp.yaml
   - ./unifi-mcp.yaml
+  - ./metrics-mcp.yaml
+  - ./logs-mcp.yaml
   - ./memini-proxy.yaml
   - ./virtualmcpserver.yaml
   - ./externalsecret.yaml

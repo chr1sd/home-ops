@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/toolhive.stacklok.dev/mcpserver_v1alpha1.json
+# pab1it0/prometheus-mcp-server: PromQL queries as MCP tools. Query-only by design and
+# needs no Kubernetes permissions. Tools are allow-listed in virtualmcpserver.yaml.
+apiVersion: toolhive.stacklok.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: metrics
+spec:
+  image: ghcr.io/pab1it0/prometheus-mcp-server:1.6.2@sha256:3c3921301229618d0b00a46a06e3b0c25745b31855f16919cf7b4fa040d47ec6
+  transport: streamable-http
+  proxyMode: streamable-http
+  proxyPort: 8080
+  mcpPort: 8000
+  # outbound to Prometheus
+  permissionProfile:
+    type: builtin
+    name: network
+  env:
+    - name: PROMETHEUS_URL
+      value: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+    - name: PROMETHEUS_MCP_SERVER_TRANSPORT
+      value: http
+    - name: PROMETHEUS_MCP_BIND_HOST
+      value: 0.0.0.0
+    - name: PROMETHEUS_MCP_BIND_PORT
+      value: "8000"
+    # no Prometheus UI links in results: saves context
+    - name: PROMETHEUS_DISABLE_LINKS
+      value: "True"
+  # spec.resources would only size ToolHive's proxy pod; the server needs its own
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: mcp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+  groupRef:
+    name: mcp-tools

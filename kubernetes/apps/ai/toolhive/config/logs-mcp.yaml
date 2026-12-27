@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/toolhive.stacklok.dev/mcpserver_v1alpha1.json
+# VictoriaMetrics' official VictoriaLogs MCP server: LogsQL queries over the cluster's log
+# history. Read-only API, no Kubernetes permissions. Tools are allow-listed in
+# virtualmcpserver.yaml.
+apiVersion: toolhive.stacklok.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: logs
+spec:
+  image: ghcr.io/victoriametrics/mcp-victorialogs:v1.12.0@sha256:ff1850217a3ce09f27a07497f1aea54306959f151c6020139368ec340d448fd8
+  transport: streamable-http
+  proxyMode: streamable-http
+  proxyPort: 8080
+  mcpPort: 8000
+  # outbound to VictoriaLogs
+  permissionProfile:
+    type: builtin
+    name: network
+  env:
+    - name: VL_INSTANCE_ENTRYPOINT
+      value: http://victoria-logs-server.observability.svc.cluster.local:9428
+    - name: MCP_SERVER_MODE
+      value: http
+    - name: MCP_LISTEN_ADDR
+      value: 0.0.0.0:8000
+    # 128 KiB (default 16 MiB). Queries return up to 1000 entries unless told otherwise,
+    # enough to fill a local model's context; over the cap the tool errors instead.
+    - name: MCP_MAX_RESPONSE_SIZE
+      value: "131072"
+    # Also drops the 55+ documentation resources, which the gateway's tool filter
+    # does not cover.
+    - name: MCP_DISABLED_TOOLS
+      value: documentation
+  # spec.resources would only size ToolHive's proxy pod; the server needs its own
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: mcp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+  groupRef:
+    name: mcp-tools
