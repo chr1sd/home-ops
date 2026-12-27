@@ -210,6 +210,34 @@ spec:
             - unifi_list_wlans
             - unifi_lookup_by_ip
             - unifi_recent_events
+        # prometheus-mcp-server: PromQL only. The listing tools (list_metrics, get_targets,
+        # get_metric_metadata) return everything unless filtered: 255 KB of metric names,
+        # 669 KB of targets, more than qwen's whole context. The description override
+        # shows how to get the same answers with a query.
+        - workload: metrics
+          filter:
+            - execute_query
+            - execute_range_query
+          overrides:
+            execute_query:
+              description: >-
+                Execute a PromQL instant query against Prometheus. Always aggregate or filter
+                by label; a bare selector can return thousands of series. To find metric
+                names, use count by (__name__) ({__name__=~".*keyword.*"}). To find down
+                scrape targets, use up == 0. To see firing alerts, use
+                ALERTS{alertstate="firing"}.
+        # mcp-victorialogs: LogsQL search and stats. Left out: flags and the stream-field
+        # tools, which field_names/field_values already cover.
+        - workload: logs
+          filter:
+            - query
+            - hits
+            - facets
+            - field_names
+            - field_values
+            - streams
+            - stats_query
+            - stats_query_range
         # memini: all nine memory tools.
         - workload: memini
   incomingAuth:
