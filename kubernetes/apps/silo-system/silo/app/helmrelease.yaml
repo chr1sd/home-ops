@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-3927@sha256:897de090cd6904cc20f8f202a166d04e68679e72835b1fd4dc225913ade8ed5f
+              tag: build-3958@sha256:78bdf201f752cafdaf096c1bbfcdaad62ce0b4fbc315d7ef214e09e4d7a35177
             # The image's own entrypoint needs root and starts a bundled Postgres and Redis
             command: ["silo"]
             env:
