@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: radar
-      version: 1.25.0
+      version: 1.25.1
       sourceRef:
         kind: HelmRepository
         name: skyhook
@@ -28,7 +28,7 @@ spec:
     allowedHosts: ["radar.dovis.me"]
     image:
       repository: ghcr.io/skyhook-io/radar
-      tag: 1.25.0@sha256:e4f04237306eb2e8a00d14a53cf25314372d92ac88362b833ca1ec173ab481d3
+      tag: 1.25.1@sha256:6bed16a18178a4d10487785e1b38b85f5a89e6129078688dd33109e5fc276fa2
     rbac:
       # Hubble relay isn't deployed yet (cilium hubble.enabled: false) - no traffic
       # map source to read. Flip to true once Hubble is enabled cluster-wide.
