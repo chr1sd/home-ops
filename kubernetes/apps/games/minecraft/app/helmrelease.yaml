@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/itzg/minecraft-server
-      tag: java25@sha256:784d732c21ec786d974c9cf9dc95842de136905e8a0608431e1417479c658019
+      tag: java25@sha256:20cb8ad099639389f5ca58cb37ef2eb1cb8cf16089f17211220b9aad8b52c49b
     resources:
       requests:
         cpu: 100m
