@@ -23,7 +23,7 @@ metadata:
 spec:
   modelRef: embed
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server@sha256:32ba20005892c83df1b9f609a27b5ccf58aa45e2f7539694a95c7dc971548461
+  image: ghcr.io/ggml-org/llama.cpp:server@sha256:97ba96a1de11d6adfabc751797ad481a32078097ee369770007db538b44e67a4
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 86400
